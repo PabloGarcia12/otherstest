@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpineWatch — Back Pain Influencer Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c0f;--bg2:#111418;--bg3:#181c22;--card:#13171d;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e8eaed;--muted:#6b7280;--muted2:#9ca3af;--accent:#22d3ee;--accent2:#0891b2;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;--r:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{padding:0 1.25rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.logo h1{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:#fff;letter-spacing:-0.02em}
+.logo h1 span{color:var(--accent)}
+.logo p{font-size:0.65rem;color:var(--muted);margin-top:0.2rem;letter-spacing:0.05em;text-transform:uppercase}
+.nav-section{padding:0 0.75rem;margin-bottom:0.5rem}
+.nav-label{font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;padding:0 0.5rem;margin-bottom:0.35rem}
+.nav-btn{display:flex;align-items:center;gap:0.5rem;width:100%;padding:0.5rem 0.75rem;background:transparent;border:none;border-radius:var(--r);color:var(--muted2);font-family:'Space Grotesk',sans-serif;font-size:0.8rem;cursor:pointer;text-align:left;transition:all 0.15s}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:rgba(34,211,238,0.1);color:var(--accent)}
+.sidebar-stats{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.sidebar-stat{margin-bottom:0.75rem}
+.sidebar-stat-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:#fff}
+.sidebar-stat-label{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+.main{flex:1;overflow-x:hidden}
+.topbar{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--bg);position:sticky;top:0;z-index:10}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:600;color:#fff;margin-right:auto}
+.search{background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.8rem;padding:0.4rem 0.75rem;border-radius:var(--r);width:200px;outline:none}
+.search:focus{border-color:var(--accent2)}
+.search::placeholder{color:var(--muted)}
+.filter-row{padding:0.75rem 1.5rem;display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.tag-btn{background:var(--bg2);border:1px solid var(--border);color:var(--muted2);font-family:'Space Grotesk',sans-serif;font-size:0.72rem;padding:0.3rem 0.65rem;border-radius:20px;cursor:pointer;transition:all 0.15s}
+.tag-btn:hover,.tag-btn.active{background:rgba(34,211,238,0.12);border-color:var(--accent2);color:var(--accent)}
+.view{display:none;padding:1.5rem}
+.view.active{display:block}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem}
+.dash-val{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;color:#fff;line-height:1}
+.dash-label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.35rem}
+.section-title{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;margin-top:1.5rem}
+.platform-bars{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem}
+.pbar-row{display:flex;align-items:center;gap:0.75rem}
+.pbar-label{width:80px;font-size:0.75rem;color:var(--muted2)}
+.pbar-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px}
+.pbar-count{width:24px;font-size:0.72rem;color:var(--muted);text-align:right}
+.top-list{display:flex;flex-direction:column;gap:0.5rem}
+.top-row{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:border-color 0.15s}
+.top-row:hover{border-color:var(--border2)}
+.top-rank{font-family:'Syne',sans-serif;font-size:0.75rem;color:var(--muted);width:20px}
+.top-name{flex:1;font-size:0.82rem;font-weight:500}
+.top-reach{font-size:0.75rem;color:var(--muted2)}
+.top-score-pill{font-size:0.65rem;font-weight:600;padding:0.15rem 0.5rem;border-radius:10px}
+.infl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem}
+.infl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color 0.15s,transform 0.15s}
+.infl-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.infl-card-head{padding:1rem;display:flex;gap:0.75rem;align-items:flex-start;border-bottom:1px solid var(--border)}
+.infl-avatar{width:44px;height:44px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.infl-info{flex:1;min-width:0}
+.infl-name{font-weight:600;font-size:0.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infl-handle{font-size:0.7rem;color:var(--muted);margin-top:0.1rem}
+.infl-type-badge{font-size:0.6rem;padding:0.15rem 0.45rem;border-radius:3px;margin-top:0.3rem;display:inline-block;font-weight:500;letter-spacing:0.04em}
+.type-pt{background:rgba(34,211,238,0.12);color:var(--accent)}
+.type-coach{background:rgba(16,185,129,0.12);color:var(--green)}
+.type-yoga{background:rgba(168,85,247,0.12);color:var(--purple)}
+.type-story{background:rgba(245,158,11,0.12);color:var(--amber)}
+.type-chiro{background:rgba(239,68,68,0.12);color:var(--red)}
+.infl-score-ring{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.score-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700}
+.score-high{background:rgba(16,185,129,0.15);color:var(--green);border:1.5px solid rgba(16,185,129,0.3)}
+.score-mid{background:rgba(245,158,11,0.15);color:var(--amber);border:1.5px solid rgba(245,158,11,0.3)}
+.score-low{background:rgba(239,68,68,0.15);color:var(--red);border:1.5px solid rgba(239,68,68,0.3)}
+.score-label{font-size:0.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:0.2rem}
+.infl-platforms{padding:0.65rem 1rem;display:flex;gap:0.5rem;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.platform-chip{display:flex;align-items:center;gap:0.3rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.68rem;color:var(--muted2)}
+.platform-chip .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.yt{background:#ff0000}.ig{background:#e1306c}.tt{background:#00f2ea}.fb{background:#1877f2}.tw{background:#1da1f2}
+.infl-metrics{padding:0.75rem 1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;border-bottom:1px solid var(--border)}
+.metric-val{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:600;color:#fff}
+.metric-label{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:0.1rem}
+.infl-tags{padding:0.6rem 1rem;display:flex;gap:0.4rem;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.tag{font-size:0.62rem;padding:0.15rem 0.45rem;border-radius:3px;font-weight:500}
+.tag-sells{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.2)}
+.tag-affiliate{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.2)}
+.tag-courses{background:rgba(168,85,247,0.12);color:var(--purple);border:1px solid rgba(168,85,247,0.2)}
+.tag-lang{background:var(--bg3);color:var(--muted2);border:1px solid var(--border)}
+.infl-footer{padding:0.65rem 1rem;display:flex;align-items:center;justify-content:space-between}
+.outreach-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.7rem;padding:0.25rem 0.5rem;border-radius:4px;cursor:pointer;outline:none}
+.contact-link{font-size:0.7rem;color:var(--accent);text-decoration:none;border:1px solid rgba(34,211,238,0.2);padding:0.25rem 0.5rem;border-radius:4px;transition:all 0.15s}
+.contact-link:hover{background:rgba(34,211,238,0.08)}
+.infl-notes{padding:0 1rem 0.65rem}
+.notes-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.72rem;padding:0.4rem 0.6rem;border-radius:4px;resize:none;outline:none;min-height:44px;line-height:1.5}
+.notes-input:focus{border-color:var(--accent2)}
+.notes-input::placeholder{color:var(--muted)}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;min-height:400px}
+.pipeline-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:0.75rem}
+.pipeline-col-title{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between}
+.pipeline-count{background:var(--bg3);border-radius:10px;padding:0.1rem 0.4rem;font-size:0.65rem;color:var(--muted)}
+.pipeline-cards{display:flex;flex-direction:column;gap:0.5rem}
+.pipeline-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:0.6rem 0.75rem;cursor:pointer;transition:border-color 0.15s}
+.pipeline-card:hover{border-color:var(--border2)}
+.pipeline-card-name{font-size:0.78rem;font-weight:500;color:#fff}
+.pipeline-card-sub{font-size:0.65rem;color:var(--muted);margin-top:0.15rem}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.compare-selector{background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.8rem;padding:0.4rem 0.75rem;border-radius:var(--r);width:100%;margin-bottom:1rem;outline:none}
+.compare-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.compare-head{padding:1rem;border-bottom:1px solid var(--border);text-align:center}
+.compare-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:600}
+.compare-type{font-size:0.68rem;color:var(--muted);margin-top:0.2rem}
+.compare-metrics{padding:1rem}
+.compare-metric-row{display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.78rem}
+.compare-metric-row:last-child{border-bottom:none}
+.cml{color:var(--muted)}.cmv{font-weight:500;color:#fff}
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:0.8rem}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+@media(max-width:768px){.sidebar{display:none}.pipeline{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo"><h1>Spine<span>Watch</span></h1><p>Influencer Intelligence</p></div>
+  <div class="nav-section">
+    <div class="nav-label">Views</div>
+    <button class="nav-btn active" data-view="dashboard">◈ Dashboard</button>
+    <button class="nav-btn" data-view="influencers">◎ All Influencers</button>
+    <button class="nav-btn" data-view="pipeline">⊞ Outreach Pipeline</button>
+    <button class="nav-btn" data-view="compare">⊟ Compare</button>
+  </div>
+  <div class="nav-section" style="margin-top:1rem">
+    <div class="nav-label">Filter by type</div>
+    <button class="nav-btn" data-typefilter="all">All types</button>
+    <button class="nav-btn" data-typefilter="Physical Therapist">Physical Therapist</button>
+    <button class="nav-btn" data-typefilter="Fitness Coach">Fitness Coach</button>
+    <button class="nav-btn" data-typefilter="Yoga / Pilates">Yoga / Pilates</button>
+    <button class="nav-btn" data-typefilter="Chiropractor">Chiropractor</button>
+    <button class="nav-btn" data-typefilter="Personal Story">Personal Story</button>
+  </div>
+  <div class="sidebar-stats">
+    <div class="sidebar-stat"><div class="sidebar-stat-val" id="ss-total">25</div><div class="sidebar-stat-label">Influencers tracked</div></div>
+    <div class="sidebar-stat"><div class="sidebar-stat-val" style="color:var(--green)" id="ss-sells">—</div><div class="sidebar-stat-label">Sell products</div></div>
+    <div class="sidebar-stat"><div class="sidebar-stat-val" style="color:var(--amber)" id="ss-affiliate">—</div><div class="sidebar-stat-label">Do affiliate</div></div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="view-title">Dashboard</span>
+    <input class="search" type="text" id="search" placeholder="Search influencers…">
+  </div>
+  <div class="filter-row" id="filter-row" style="display:none">
+    <span style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:0.25rem">Status</span>
+    <button class="tag-btn active" data-status="all">All</button>
+    <button class="tag-btn" data-status="not-contacted">Not contacted</button>
+    <button class="tag-btn" data-status="contacted">Contacted</button>
+    <button class="tag-btn" data-status="replied">Replied</button>
+    <button class="tag-btn" data-status="in-negotiation">In negotiation</button>
+    <button class="tag-btn" data-status="pass">Pass</button>
+    <span style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-left:0.75rem;margin-right:0.25rem">Sells</span>
+    <button class="tag-btn" data-sells="yes">Sells products</button>
+    <button class="tag-btn" data-sells="affiliate">Affiliate</button>
+  </div>
+  <div class="view active" id="view-dashboard">
+    <div class="dash-grid" id="dash-stats"></div>
+    <div class="section-title">Platform coverage</div>
+    <div class="platform-bars" id="platform-bars"></div>
+    <div class="section-title">Top 10 by partnership score</div>
+    <div class="top-list" id="top-list"></div>
+  </div>
+  <div class="view" id="view-influencers"><div class="infl-grid" id="infl-grid"></div></div>
+  <div class="view" id="view-pipeline"><div class="pipeline" id="pipeline"></div></div>
+  <div class="view" id="view-compare">
+    <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px"><div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.4rem">Influencer 1</div><select class="compare-selector" id="cmp1"></select></div>
+      <div style="flex:1;min-width:180px"><div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.4rem">Influencer 2</div><select class="compare-selector" id="cmp2"></select></div>
+      <div style="flex:1;min-width:180px"><div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.4rem">Influencer 3</div><select class="compare-selector" id="cmp3"></select></div>
+    </div>
+    <div class="compare-grid" id="compare-grid"></div>
+  </div>
+</div>
+</div>
+<script>
+const DATA=[{id:1,name:"Ask Doctor Jo",handle:"@AskDoctorJo",type:"Physical Therapist",emoji:"👩‍⚕️",platforms:{youtube:"2.4M",instagram:"139K",facebook:"450K",tiktok:null,twitter:"1.8K"},total_reach:2990000,monthly_views:"18M",videos:950,website:"askdoctorjo.com",contact:"https://www.askdoctorjo.com/contact",sells_products:true,affiliate:true,courses:false,sells_what:"TENS units, therapy tools via Amazon affiliate",engagement:"High",score:94,languages:["English"]},{id:2,name:"Bob & Brad",handle:"@BobAndBrad",type:"Physical Therapist",emoji:"🏋️",platforms:{youtube:"5.2M",instagram:"95K",facebook:"320K",tiktok:"180K",twitter:"22K"},total_reach:5817000,monthly_views:"30M",videos:2100,website:"bobandbrad.com",contact:"https://www.bobandbrad.com/contact",sells_products:true,affiliate:true,courses:false,sells_what:"Own brand: massage guns, foam rollers, resistance bands",engagement:"High",score:91,languages:["English"]},{id:3,name:"Yoga With Adriene",handle:"@yogawithadriene",type:"Yoga / Pilates",emoji:"🧘",platforms:{youtube:"12.8M",instagram:"1.8M",facebook:"980K",tiktok:"420K",twitter:"310K"},total_reach:16310000,monthly_views:"55M",videos:600,website:"yogawithadriene.com",contact:"https://yogawithadriene.com/contact/",sells_products:true,affiliate:false,courses:true,sells_what:"Find What Feels Good app ($10/mo), yoga mats, merchandise",engagement:"High",score:88,languages:["English"]},{id:4,name:"Dr. Stuart McGill",handle:"@BackMechanic",type:"Physical Therapist",emoji:"🔬",platforms:{youtube:"180K",instagram:"95K",facebook:"42K",tiktok:null,twitter:"18K"},total_reach:335000,monthly_views:"1.2M",videos:120,website:"backfitpro.com",contact:"https://www.backfitpro.com/contact/",sells_products:true,affiliate:false,courses:true,sells_what:"Books (Back Mechanic), online courses, seminars",engagement:"High",score:87,languages:["English"]},{id:5,name:"Dr. Jen Esquer",handle:"@docjenfit",type:"Physical Therapist",emoji:"🏃‍♀️",platforms:{youtube:"380K",instagram:"850K",facebook:"90K",tiktok:"620K",twitter:"14K"},total_reach:1954000,monthly_views:"8M",videos:380,website:"docjenfit.com",contact:"https://www.docjenfit.com/contact",sells_products:true,affiliate:true,courses:true,sells_what:"Mobility Method program, The Optimal Body subscription",engagement:"High",score:90,languages:["English"]},{id:6,name:"Tone and Tighten",handle:"@ToneandTighten",type:"Fitness Coach",emoji:"💪",platforms:{youtube:"1.1M",instagram:"210K",facebook:"340K",tiktok:"85K",twitter:"8K"},total_reach:1743000,monthly_views:"7M",videos:480,website:"toneandtighten.com",contact:"https://toneandtighten.com/contact/",sells_products:true,affiliate:true,courses:true,sells_what:"Workout programs, Amazon affiliate links",engagement:"Medium",score:79,languages:["English"]},{id:7,name:"Rehab Fix (Dr. Grant Elliott)",handle:"@rehabfix",type:"Physical Therapist",emoji:"⚡",platforms:{youtube:"320K",instagram:"280K",facebook:null,tiktok:"1.4M",twitter:null},total_reach:2000000,monthly_views:"12M",videos:290,website:"rehabfix.com",contact:"mailto:info@rehabfix.com",sells_products:true,affiliate:false,courses:true,sells_what:"Disc Fix program, 1:1 online coaching",engagement:"High",score:89,languages:["English"]},{id:8,name:"Sukoon Physical Therapy",handle:"@SukoonPhysio",type:"Physical Therapist",emoji:"🏥",platforms:{youtube:"1.5M",instagram:"320K",facebook:"180K",tiktok:null,twitter:null},total_reach:2000000,monthly_views:"10M",videos:560,website:null,contact:null,sells_products:false,affiliate:false,courses:false,sells_what:null,engagement:"High",score:72,languages:["Hindi","English"]},{id:9,name:"Advanced Chiropractic Relief",handle:"@AdvancedChiro",type:"Chiropractor",emoji:"🦴",platforms:{youtube:"2.8M",instagram:"420K",facebook:"290K",tiktok:"380K",twitter:"12K"},total_reach:3902000,monthly_views:"22M",videos:890,website:"advancedchiropracticrelief.com",contact:"https://advancedchiropracticrelief.com/contact/",sells_products:true,affiliate:true,courses:false,sells_what:"Ring Dinger merchandise, affiliate health products",engagement:"High",score:83,languages:["English"]},{id:10,name:"Grow Young Fitness",handle:"@GrowYoungFitness",type:"Fitness Coach",emoji:"🌱",platforms:{youtube:"233K",instagram:"48K",facebook:"120K",tiktok:null,twitter:null},total_reach:401000,monthly_views:"2M",videos:1700,website:"growyoungfitness.com",contact:"https://growyoungfitness.com/contact",sells_products:true,affiliate:false,courses:true,sells_what:"Senior fitness subscription programs",engagement:"High",score:74,languages:["English"]},{id:11,name:"HowToRelieve",handle:"@howtorelieve",type:"Fitness Coach",emoji:"🔥",platforms:{youtube:null,instagram:"178K",facebook:null,tiktok:"220K",twitter:null},total_reach:398000,monthly_views:"3M",videos:332,website:null,contact:"https://www.instagram.com/howtorelieve/",sells_products:false,affiliate:true,courses:false,sells_what:"Affiliate products via Instagram",engagement:"High",score:76,languages:["English"]},{id:12,name:"Dr. Eric Berg DC",handle:"@DrEricBergDC",type:"Chiropractor",emoji:"🧠",platforms:{youtube:"12M",instagram:"1.4M",facebook:"2.1M",tiktok:"2.8M",twitter:"180K"},total_reach:18480000,monthly_views:"80M",videos:4200,website:"drberg.com",contact:"https://www.drberg.com/contact",sells_products:true,affiliate:false,courses:true,sells_what:"Supplements, keto products, online courses",engagement:"Medium",score:82,languages:["English"]},{id:13,name:"Liebscher & Bracht",handle:"@LiebscherBracht",type:"Physical Therapist",emoji:"🇩🇪",platforms:{youtube:"1.2M",instagram:"380K",facebook:"920K",tiktok:null,twitter:null},total_reach:2500000,monthly_views:"9M",videos:780,website:"liebscher-bracht.com",contact:"https://www.liebscher-bracht.com/kontakt/",sells_products:true,affiliate:false,courses:true,sells_what:"Pain therapy courses, books, rollers",engagement:"High",score:85,languages:["German"]},{id:14,name:"Fisioadriana",handle:"@fisioadriana",type:"Physical Therapist",emoji:"🇪🇸",platforms:{youtube:"340K",instagram:"290K",facebook:"85K",tiktok:"410K",twitter:null},total_reach:1125000,monthly_views:"6M",videos:420,website:"fisioadriana.com",contact:"https://www.fisioadriana.com/contacto",sells_products:true,affiliate:true,courses:true,sells_what:"Online physio programs for back pain (Spanish market)",engagement:"High",score:86,languages:["Spanish"]},{id:15,name:"Tom Merrick (BodyweightWarrior)",handle:"@BodyweightWarrior",type:"Fitness Coach",emoji:"⚔️",platforms:{youtube:"920K",instagram:"195K",facebook:null,tiktok:"140K",twitter:"22K"},total_reach:1277000,monthly_views:"5M",videos:510,website:"bodyweightwarrior.com",contact:"https://www.bodyweightwarrior.com/contact",sells_products:true,affiliate:true,courses:true,sells_what:"Flexibility & mobility courses, coaching",engagement:"High",score:81,languages:["English"]},{id:16,name:"Pelvic Exercises (Michelle Kenway)",handle:"@PelvicExercises",type:"Physical Therapist",emoji:"🌸",platforms:{youtube:"620K",instagram:"78K",facebook:"210K",tiktok:null,twitter:"9K"},total_reach:917000,monthly_views:"4M",videos:290,website:"pelvicexercises.com.au",contact:"https://www.pelvicexercises.com.au/contact/",sells_products:true,affiliate:false,courses:true,sells_what:"Inside Out exercise programs, pelvic floor guides",engagement:"High",score:77,languages:["English"]},{id:17,name:"The Bioneer",handle:"@TheBioneer",type:"Fitness Coach",emoji:"🤖",platforms:{youtube:"720K",instagram:"82K",facebook:null,tiktok:null,twitter:"28K"},total_reach:830000,monthly_views:"3.5M",videos:280,website:"thebioneer.com",contact:"https://www.thebioneer.com/contact/",sells_products:false,affiliate:true,courses:true,sells_what:"Movement & posture courses, Patreon, affiliate gear",engagement:"High",score:78,languages:["English"]},{id:18,name:"ATHLEAN-X (Jeff Cavaliere)",handle:"@athleanx",type:"Fitness Coach",emoji:"💥",platforms:{youtube:"14.2M",instagram:"2.1M",facebook:"1.2M",tiktok:"980K",twitter:"290K"},total_reach:18770000,monthly_views:"70M",videos:1100,website:"athleanx.com",contact:"https://athleanx.com/contact",sells_products:true,affiliate:true,courses:true,sells_what:"ATHLEAN-X training programs, AX supplements",engagement:"High",score:80,languages:["English"]},{id:19,name:"BackIntelligence",handle:"@BackIntelligence",type:"Fitness Coach",emoji:"🎯",platforms:{youtube:"430K",instagram:"52K",facebook:"140K",tiktok:null,twitter:null},total_reach:622000,monthly_views:"3M",videos:190,website:"backintelligence.com",contact:"https://backintelligence.com/contact/",sells_products:true,affiliate:true,courses:true,sells_what:"Posture correction programs, back pain courses",engagement:"High",score:80,languages:["English"]},{id:20,name:"Yoga With Kassandra",handle:"@KassandraYoga",type:"Yoga / Pilates",emoji:"🌿",platforms:{youtube:"4.2M",instagram:"780K",facebook:"320K",tiktok:"290K",twitter:null},total_reach:5590000,monthly_views:"24M",videos:740,website:"yogawithkassandra.com",contact:"https://www.yogawithkassandra.com/contact",sells_products:true,affiliate:false,courses:true,sells_what:"YWK membership app, yin yoga courses",engagement:"High",score:87,languages:["English","French"]},{id:21,name:"Spine-health (Veritas)",handle:"@SpineHealth",type:"Physical Therapist",emoji:"📋",platforms:{youtube:"180K",instagram:"65K",facebook:"920K",tiktok:null,twitter:"14K"},total_reach:1179000,monthly_views:"4M",videos:210,website:"spine-health.com",contact:"https://www.spine-health.com/contact-us",sells_products:false,affiliate:true,courses:false,sells_what:"Affiliate health product links",engagement:"Low",score:65,languages:["English"]},{id:22,name:"Espalda Sin Dolor",handle:"@espaldaSinDolor",type:"Personal Story",emoji:"🇲🇽",platforms:{youtube:"280K",instagram:"320K",facebook:"150K",tiktok:"580K",twitter:null},total_reach:1330000,monthly_views:"7M",videos:380,website:null,contact:"https://www.instagram.com/espaldaSinDolor/",sells_products:false,affiliate:true,courses:true,sells_what:"Online back pain course (Spanish), affiliate links",engagement:"High",score:82,languages:["Spanish"]},{id:23,name:"Kinetic PT (James Speck)",handle:"@KineticPT",type:"Personal Story",emoji:"🔄",platforms:{youtube:"95K",instagram:"140K",facebook:null,tiktok:"390K",twitter:null},total_reach:625000,monthly_views:"4M",videos:210,website:"kineticpt.com",contact:"mailto:james@kineticpt.com",sells_products:true,affiliate:true,courses:false,sells_what:"Recovery tools, disc herniation guides",engagement:"High",score:84,languages:["English"]},{id:24,name:"Kenhub Anatomy",handle:"@Kenhub",type:"Physical Therapist",emoji:"🫀",platforms:{youtube:"1.8M",instagram:"210K",facebook:"380K",tiktok:null,twitter:"28K"},total_reach:2418000,monthly_views:"10M",videos:490,website:"kenhub.com",contact:"https://www.kenhub.com/en/library/contact",sells_products:true,affiliate:false,courses:true,sells_what:"Anatomy learning platform subscriptions",engagement:"Medium",score:68,languages:["English"]},{id:25,name:"Tone It Up",handle:"@ToneItUp",type:"Fitness Coach",emoji:"✨",platforms:{youtube:"1.2M",instagram:"1.5M",facebook:"690K",tiktok:"380K",twitter:"195K"},total_reach:3965000,monthly_views:"14M",videos:640,website:"toneitup.com",contact:"https://toneitup.com/pages/contact",sells_products:true,affiliate:false,courses:true,sells_what:"TIU nutrition plans, apparel, workout app",engagement:"Medium",score:72,languages:["English"]}];
+
+let state={view:'dashboard',filter_status:'all',filter_type:'all',filter_sells:null,search:'',influencers:DATA.map(i=>({...i,outreach_status:'not-contacted',notes:'',courses:i.courses||false}))};
+
+// note: Kinetic PT gets a pre-filled note
+state.influencers.find(i=>i.id===23).notes='Herniated disc recovery story — very aligned with our mat product';
+
+try{const s=localStorage.getItem('sw2');if(s){JSON.parse(s).forEach(x=>{const f=state.influencers.find(i=>i.id===x.id);if(f){f.outreach_status=x.s;f.notes=x.n}})}}catch(e){}
+
+function save(){const d=state.influencers.map(i=>({id:i.id,s:i.outreach_status,n:i.notes}));try{localStorage.setItem('sw2',JSON.stringify(d))}catch(e){}}
+function fmt(n){if(!n)return'—';if(typeof n==='string')return n;if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(0)+'K';return n}
+function sc(s){return s>=85?'score-high':s>=70?'score-mid':'score-low'}
+function sps(s){return s>=85?'background:rgba(16,185,129,0.15);color:#10b981':s>=70?'background:rgba(245,158,11,0.15);color:#f59e0b':'background:rgba(239,68,68,0.15);color:#ef4444'}
+function tc(t){return{'Physical Therapist':'type-pt','Fitness Coach':'type-coach','Yoga / Pilates':'type-yoga','Chiropractor':'type-chiro','Personal Story':'type-story'}[t]||'type-coach'}
+function ts(t){return{'Physical Therapist':'PT/DPT','Fitness Coach':'Coach','Yoga / Pilates':'Yoga/Pilates','Chiropractor':'Chiropractor','Personal Story':'Personal story'}[t]||t}
+function ol(s){return{'not-contacted':'Not contacted','contacted':'Contacted','replied':'Replied','in-negotiation':'In negotiation','pass':'Pass','deal':'Deal!'}[s]||s}
+
+function filtered(){return state.influencers.filter(i=>{
+  if(state.filter_status!=='all'&&i.outreach_status!==state.filter_status)return false;
+  if(state.filter_type!=='all'&&i.type!==state.filter_type)return false;
+  if(state.filter_sells==='yes'&&!i.sells_products)return false;
+  if(state.filter_sells==='affiliate'&&!i.affiliate)return false;
+  if(state.search){const q=state.search.toLowerCase();if(!((i.name||'').toLowerCase().includes(q)||(i.handle||'').toLowerCase().includes(q)||i.type.toLowerCase().includes(q)||(i.languages||[]).join(' ').toLowerCase().includes(q)))return false}
+  return true;
+})}
+
+function renderDash(){
+  const all=state.influencers;
+  const sells=all.filter(i=>i.sells_products).length;
+  const aff=all.filter(i=>i.affiliate).length;
+  const contacted=all.filter(i=>i.outreach_status!=='not-contacted').length;
+  const tr=all.reduce((s,i)=>s+(i.total_reach||0),0);
+  document.getElementById('ss-sells').textContent=sells;
+  document.getElementById('ss-affiliate').textContent=aff;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="dash-card"><div class="dash-val" style="color:var(--accent)">${all.length}</div><div class="dash-label">Tracked</div></div>
+    <div class="dash-card"><div class="dash-val">${fmt(tr)}</div><div class="dash-label">Combined reach</div></div>
+    <div class="dash-card"><div class="dash-val" style="color:var(--green)">${sells}</div><div class="dash-label">Sell products</div></div>
+    <div class="dash-card"><div class="dash-val" style="color:var(--amber)">${aff}</div><div class="dash-label">Do affiliate</div></div>
+    <div class="dash-card"><div class="dash-val" style="color:var(--purple)">${contacted}</div><div class="dash-label">Contacted</div></div>
+    <div class="dash-card"><div class="dash-val">${all.filter(i=>i.courses).length}</div><div class="dash-label">Sell courses</div></div>`;
+  const pl={YouTube:0,Instagram:0,TikTok:0,Facebook:0,Twitter:0};
+  all.forEach(i=>{if(i.platforms.youtube)pl.YouTube++;if(i.platforms.instagram)pl.Instagram++;if(i.platforms.tiktok)pl.TikTok++;if(i.platforms.facebook)pl.Facebook++;if(i.platforms.twitter)pl.Twitter++});
+  const mx=Math.max(...Object.values(pl));
+  const pc={YouTube:'#ff0000',Instagram:'#e1306c',TikTok:'#00f2ea',Facebook:'#1877f2',Twitter:'#1da1f2'};
+  document.getElementById('platform-bars').innerHTML=Object.entries(pl).map(([n,c])=>`<div class="pbar-row"><span class="pbar-label">${n}</span><div class="pbar-track"><div class="pbar-fill" style="width:${c/mx*100}%;background:${pc[n]}"></div></div><span class="pbar-count">${c}</span></div>`).join('');
+  const top=[...all].sort((a,b)=>b.score-a.score).slice(0,10);
+  document.getElementById('top-list').innerHTML=top.map((i,idx)=>`<div class="top-row" onclick="gotoInfl(${i.id})"><span class="top-rank">#${idx+1}</span><span class="top-name">${i.name}</span><span class="top-reach">${fmt(i.total_reach)}</span><span class="top-score-pill" style="${sps(i.score)}">${i.score}</span></div>`).join('');
+}
+
+function card(i){
+  const pl=[];
+  if(i.platforms.youtube)pl.push(`<span class="platform-chip"><span class="dot yt"></span>YT ${i.platforms.youtube}</span>`);
+  if(i.platforms.instagram)pl.push(`<span class="platform-chip"><span class="dot ig"></span>IG ${i.platforms.instagram}</span>`);
+  if(i.platforms.tiktok)pl.push(`<span class="platform-chip"><span class="dot tt"></span>TT ${i.platforms.tiktok}</span>`);
+  if(i.platforms.facebook)pl.push(`<span class="platform-chip"><span class="dot fb"></span>FB ${i.platforms.facebook}</span>`);
+  if(i.platforms.twitter)pl.push(`<span class="platform-chip"><span class="dot tw"></span>X ${i.platforms.twitter}</span>`);
+  const tg=[];
+  if(i.sells_products)tg.push('<span class="tag tag-sells">Sells products</span>');
+  if(i.affiliate)tg.push('<span class="tag tag-affiliate">Affiliate</span>');
+  if(i.courses)tg.push('<span class="tag tag-courses">Courses</span>');
+  (i.languages||[]).forEach(l=>tg.push(`<span class="tag tag-lang">${l}</span>`));
+  const statOpts=['not-contacted','contacted','replied','in-negotiation','deal','pass'].map(v=>`<option value="${v}"${i.outreach_status===v?' selected':''}>${ol(v)}</option>`).join('');
+  return`<div class="infl-card" id="card-${i.id}">
+  <div class="infl-card-head">
+    <div class="infl-avatar">${i.emoji}</div>
+    <div class="infl-info"><div class="infl-name">${i.name}</div><div class="infl-handle">${i.handle}</div><span class="infl-type-badge ${tc(i.type)}">${ts(i.type)}</span></div>
+    <div class="infl-score-ring"><div class="score-circle ${sc(i.score)}">${i.score}</div><div class="score-label">Score</div></div>
+  </div>
+  <div class="infl-platforms">${pl.join('')}</div>
+  <div class="infl-metrics">
+    <div><div class="metric-val">${fmt(i.total_reach)}</div><div class="metric-label">Total reach</div></div>
+    <div><div class="metric-val">${i.monthly_views}</div><div class="metric-label">Monthly views</div></div>
+    <div><div class="metric-val">${i.videos||'—'}</div><div class="metric-label">Videos</div></div>
+  </div>
+  ${i.sells_what?`<div style="padding:0.5rem 1rem;font-size:0.7rem;color:var(--muted2);border-bottom:1px solid var(--border);line-height:1.5"><span style="color:var(--muted);font-size:0.58rem;text-transform:uppercase;letter-spacing:0.06em">Sells: </span>${i.sells_what}</div>`:''}
+  <div class="infl-tags">${tg.join('')}</div>
+  <div class="infl-footer">
+    <select class="outreach-select" onchange="upOut(${i.id},this.value)">${statOpts}</select>
+    ${i.contact?`<a class="contact-link" href="${i.contact}" target="_blank" rel="noopener">Contact →</a>`:i.website?`<a class="contact-link" href="https://${i.website}" target="_blank" rel="noopener">Website →</a>`:''}
+  </div>
+  <div class="infl-notes"><textarea class="notes-input" placeholder="Add private notes…" onchange="upNote(${i.id},this.value)">${i.notes||''}</textarea></div>
+</div>`;
+}
+
+function renderInfluencers(){const f=filtered();const g=document.getElementById('infl-grid');g.innerHTML=f.length?f.map(card).join(''):'<div class="empty" style="grid-column:1/-1">No influencers match your filters.</div>'}
+
+function renderPipeline(){
+  const cols=['not-contacted','contacted','replied','in-negotiation','deal'];
+  const cl={'not-contacted':'var(--muted)','contacted':'var(--accent)','replied':'var(--amber)','in-negotiation':'var(--purple)','deal':'var(--green)'};
+  const ct={'not-contacted':'Not Contacted','contacted':'Contacted','replied':'Replied','in-negotiation':'In Negotiation','deal':'Deal!'};
+  document.getElementById('pipeline').innerHTML=cols.map(col=>{
+    const inCol=state.influencers.filter(i=>i.outreach_status===col);
+    return`<div class="pipeline-col"><div class="pipeline-col-title" style="color:${cl[col]}">${ct[col]}<span class="pipeline-count">${inCol.length}</span></div><div class="pipeline-cards">${inCol.length?inCol.map(i=>`<div class="pipeline-card" onclick="gotoInfl(${i.id})"><div class="pipeline-card-name">${i.emoji} ${i.name}</div><div class="pipeline-card-sub">${ts(i.type)} · ${fmt(i.total_reach)}</div>${i.notes?`<div style="font-size:0.62rem;color:var(--muted);margin-top:0.3rem;line-height:1.4">${i.notes.slice(0,60)}${i.notes.length>60?'…':''}</div>`:''}</div>`).join(''):'<div style="font-size:0.7rem;color:var(--muted);text-align:center;padding:1rem 0">Empty</div>'}</div></div>`;
+  }).join('');
+}
+
+function renderCompare(){
+  const opts=state.influencers.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+  ['cmp1','cmp2','cmp3'].forEach((id,idx)=>{const s=document.getElementById(id);const cur=s.value;s.innerHTML='<option value="">— Select —</option>'+opts;if(cur)s.value=cur;else if(idx<state.influencers.length)s.value=state.influencers[idx].id});
+  const sel=['cmp1','cmp2','cmp3'].map(id=>document.getElementById(id).value).filter(Boolean).map(id=>state.influencers.find(i=>i.id==id)).filter(Boolean);
+  document.getElementById('compare-grid').innerHTML=sel.map(i=>`<div class="compare-card"><div class="compare-head"><div style="font-size:2rem">${i.emoji}</div><div class="compare-name">${i.name}</div><div class="compare-type">${ts(i.type)}</div><div style="margin-top:0.5rem"><span style="${sps(i.score)};padding:0.2rem 0.75rem;border-radius:10px;font-size:0.75rem;font-weight:700;display:inline-block">${i.score}/100</span></div></div><div class="compare-metrics">${[['Total reach',fmt(i.total_reach)],['Monthly views',i.monthly_views],['YouTube',i.platforms.youtube||'—'],['Instagram',i.platforms.instagram||'—'],['TikTok',i.platforms.tiktok||'—'],['Engagement',i.engagement],['Sells products',i.sells_products?'<span style="color:var(--green)">Yes</span>':'<span style="color:var(--muted)">No</span>'],['Affiliate',i.affiliate?'<span style="color:var(--amber)">Yes</span>':'<span style="color:var(--muted)">No</span>'],['Language',(i.languages||[]).join(', ')],['Outreach',ol(i.outreach_status)],['Website',i.website?`<a href="https://${i.website}" target="_blank" style="color:var(--accent)">${i.website}</a>`:'—']].map(([l,v])=>`<div class="compare-metric-row"><span class="cml">${l}</span><span class="cmv">${v}</span></div>`).join('')}</div></div>`).join('');
+}
+
+function upOut(id,val){const i=state.influencers.find(x=>x.id===id);if(i){i.outreach_status=val;save();renderPipeline()}}
+function upNote(id,val){const i=state.influencers.find(x=>x.id===id);if(i){i.notes=val;save()}}
+function gotoInfl(id){setView('influencers');setTimeout(()=>{const el=document.getElementById('card-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},100)}
+
+function setView(v){
+  state.view=v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.getElementById('view-title').textContent={dashboard:'Dashboard',influencers:'All Influencers',pipeline:'Outreach Pipeline',compare:'Compare Influencers'}[v];
+  document.getElementById('filter-row').style.display=v==='influencers'?'flex':'none';
+  renderView();
+}
+
+function renderView(){if(state.view==='dashboard')renderDash();else if(state.view==='influencers')renderInfluencers();else if(state.view==='pipeline')renderPipeline();else if(state.view==='compare')renderCompare()}
+
+document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('.nav-btn[data-typefilter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-btn[data-typefilter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.filter_type=b.dataset.typefilter;if(state.view!=='influencers')setView('influencers');else renderInfluencers()}));
+document.querySelectorAll('.tag-btn[data-status]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tag-btn[data-status]').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.filter_status=b.dataset.status;renderInfluencers()}));
+document.querySelectorAll('.tag-btn[data-sells]').forEach(b=>b.addEventListener('click',()=>{const a=b.classList.contains('active');document.querySelectorAll('.tag-btn[data-sells]').forEach(x=>x.classList.remove('active'));state.filter_sells=a?null:b.dataset.sells;if(!a)b.classList.add('active');renderInfluencers()}));
+document.getElementById('search').addEventListener('input',e=>{state.search=e.target.value;if(state.view==='influencers')renderInfluencers()});
+document.querySelectorAll('.compare-selector').forEach(s=>s.addEventListener('change',renderCompare));
+
+renderView();
+</script>
+</body>
+</html>
